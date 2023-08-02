@@ -1,0 +1,1 @@
+There are many variations of install method that can be used to enable the Red Reactor MQTT management software to function, however here we will go over the main methods.
