@@ -1,5 +1,3 @@
-# Docker
-
 It is possible to run this program within a Docker container (that is how it is run within the Home Assistant OS via the Red Reactor Add-on). So for those using Docker separately like I am, this should help to get you up and running.
 
 I2C must be enabled already for this example to work.
