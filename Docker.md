@@ -2,7 +2,6 @@ It is possible to run this program within a Docker container (that is how it is 
 
 I2C must be enabled already for this example to work.
 
-### Example
 For this example, we will use Ubuntu in our container.
 
 - Create a build folder
