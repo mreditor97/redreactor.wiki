@@ -1,5 +1,3 @@
-# Home Assistant OS
-
 This guide assumes that you already have a working instance of Home Assistant OS. If you have not already got a working instance, you can follow your device installation guide on the [Home Assistant website](https://www.home-assistant.io/installation).
 
 In this example, we are using a Raspberry Pi 4 with a Red Reactor UPS connected.
