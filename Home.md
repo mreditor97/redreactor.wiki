@@ -4,6 +4,6 @@ If you haven't already got yourself a Red Reactor, they can be found on [the Red
 
 # Setup
 To help you get started, here are some setup examples:
-- [Home Assistant OS](home-assistant-os) # Work-in Progress
-- [Ubuntu / Standard Linux OS](linux) # ToDo
+- [Home Assistant OS](home-assistant-os)
+- [Ubuntu / Standard Linux OS](linux)
 - [Docker](docker)
