@@ -13,28 +13,30 @@ For this example, we will use Ubuntu in our container.
     FROM python:latest
 
     # Environment variables
-    ENV CONFIG = /etc/redreactor/config.yaml
-    ENV LOG = /var/log/redreactor/redreactor.log
-    ENV DATABASE = /etc/redreactor/database.db
+    ENV CONFIG=/etc/redreactor/config.yaml
+    ENV LOG=/var/log/redreactor/redreactor.log
+    ENV DATABASE=/etc/redreactor/database.db
 
     # Copy Python requirements file
     COPY requirements.txt /tmp/
 
     # Install required packages
     RUN \
-        apk add --no-cache --virtual .build-dependencies \
+        set -eux; \
+        apt-get update; \
+        apt-get install -y --no-install-recommends \
             gcc \
             musl-dev \
-            linux-headers \
-        \
+            linux-headers-generic \
+        ; \
+        apt-get dist-clean \
         && pip3 install --no-cache-dir -r /tmp/requirements.txt \
         \
-        && apk del --no-cache --purge .build-dependencies \
         && rm -fr \
             /tmp/*
 
     # Start command
-    CMD exec python -m redreactor --config $CONFIG --log $LOG --database $DATABASE
+    CMD python -m redreactor --config=$CONFIG --log=$LOG --database=$DATABASE
 
     ```
   *I haven't had chance to confirm that this exact configuration works, so please let me know if it doesn't and I will try to help!*
