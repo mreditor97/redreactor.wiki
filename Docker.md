@@ -1,5 +1,3 @@
-# Docker
-
 This guide covers running Red Reactor as a Docker container. The container accesses the host's I2C bus to communicate with the INA219 sensor on the Red Reactor board.
 
 ---
