@@ -1,94 +1,154 @@
-Running directly on a host operation system is another way that the Red Reactor program can be ran - since it is packaged as a Python PIP package it can easily be run as so. We will be running the Red Reactor program within a Python Virtual Environment as it is generally considered the more secure method to run a Python program.
+# Ubuntu / Standard Linux OS
 
-### Setting up the Red Reactor program
-Log in to your machine, and open up a terminal and install Python 3, Python 3 PIP and Python 3 Virtual Environment
-```yaml
-apt-get install python3 python3-pip python3-venv
+This guide covers installing Red Reactor as a persistent background service on Ubuntu or any standard Debian-based Linux distribution running on a Raspberry Pi.
+
+---
+
+## Prerequisites
+
+- A Raspberry Pi with a **Red Reactor** board attached
+- Ubuntu 22.04+ (or equivalent Debian-based distro) — Python 3.10 or later required
+- An accessible MQTT broker (e.g. Mosquitto running locally or on your Home Assistant instance)
+- Root / `sudo` access
+
+---
+
+## Step 1 — Enable I2C
+
+Follow the [Enabling I2C](Enabling-I2C) guide (Standard Linux section), then return here.
+
+---
+
+## Step 2 — Install Python 3.10+
+
+```bash
+sudo apt update && sudo apt install -y python3 python3-pip python3-venv
+python3 --version   # must be 3.10 or later
 ```
-Create a Python Virtual Environment
-```yaml
-python3 -m venv /var/lib/redreactor/.venv
+
+---
+
+## Step 3 — Create a Dedicated User and Directories
+
+Running as a dedicated user limits the service's permissions:
+
+```bash
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin redreactor
+sudo mkdir -p /var/lib/redreactor /etc/redreactor
+sudo chown redreactor:redreactor /var/lib/redreactor /etc/redreactor
 ```
-Install the Red Reactor python package within the virtual environment
-```yaml
-/var/lib/redreactor/.venv/bin/python -m pip install redreactor
+
+---
+
+## Step 4 — Install Red Reactor into a Virtualenv
+
+```bash
+sudo -u redreactor python3 -m venv /var/lib/redreactor/.venv
+sudo -u redreactor /var/lib/redreactor/.venv/bin/pip install redreactor
 ```
-Copy the configuration file into `/etc/redreactor/config.yaml`. This is a simplified version of the example configuration file that can be found [here](https://github.com/mreditor97/redreactor/blob/master/extras/config.yaml). Configure your MQTT server settings.
+
+---
+
+## Step 5 — Configure Red Reactor
+
+```bash
+sudo curl -fsSL https://raw.githubusercontent.com/mreditor97/redreactor/master/extras/config.yaml \
+  -o /etc/redreactor/config.yaml
+sudo chown redreactor:redreactor /etc/redreactor/config.yaml
+sudo nano /etc/redreactor/config.yaml
+```
+
+See the [Configuration](Configuration) guide for a full reference of every option. At minimum, set your MQTT broker details and hostname:
+
 ```yaml
-# MQTT Configuration
 mqtt:
-  broker: 127.0.0.1 # MQTT Broker Address
-  port: 1883 # MQTT Port
-  user: testing # MQTT Broker username
-  password: testing # MQTT Broker password
-  version: 5 # MQTT Version 5 or 3
+  broker: 192.168.1.100
+  port: 1883
+  user: your_mqtt_username
+  password: your_mqtt_password
 
-# Hostname Configuration
 hostname:
-  name: redreactor-pi
-  pretty: Red Reactor PI
-
-# Home Assistant Configuration
-homeassistant:
-  discovery: true # Enable Home Assistant autodiscovery
-  topic: homeassistant # Home Assistant discovery topic
-  discovery_interval: 120 # Discovery configuration push interval
-  expire_after: 120 # Adds a MQTT expire time to data received by Home Assistant
-
-# System Commands
-system:
-  shutdown: sudo shutdown 0 -h
-  restart: sudo shutdown 0 -r
-
-# Logging Levels
-logging:
-  console: DEBUG
-  file: INFO
-```
-Now you should be able to test it working, by running this command.
-```yaml
-/var/lib/redreactor/.venv/bin/python -m redreactor --config=/etc/redreactor/config.yaml --log=/etc/redreactor/redreactor.log
+  name: redreactor-pi     # Used in MQTT topics — must be unique per device
+  pretty: Red Reactor Pi
 ```
 
-### Running at Boot
-Creating a systemd service requires you to create a file at `/etc/systemd/system/redreactor.service`. Copy the contents below into the file.
-```service
-[Unit]
-Description=Red Reactor Service
-After=network.target
+---
 
-# Restart if service fails but terminate retries if repeated start-up error
-StartLimitIntervalSec=60
-StartLimitBurst=5
+## Step 6 — Allow Shutdown and Restart Commands
 
-[Service]
-WorkingDirectory=/var/lib/redreactor/
-ExecStart=/var/lib/redreactor/.venv/bin/python -m redreactor --config=/etc/redreactor/config.yaml --log=/etc/redreactor/redreactor.log
+The service needs permission to call `sudo shutdown` when instructed via MQTT:
 
-# Restart on failure after 5 seconds
-Restart=on-failure
-RestartSec=5
-
-[Install]
-WantedBy=multi-user.target
-```
-Reload the Systemd Daemon
-```yaml
-systemctl daemon-reload
-```
-Start the Red Reactor service
-```yaml
-systemctl start redreactor.service
-```
-Display the status of the Red Reactor service - to check that it is running properly without any errors.
-```yaml
-systemctl status redreactor.service
-```
-Enable the Systemd service to start after boot
-```yaml
-systemctl enable redreactor.service
+```bash
+sudo visudo -f /etc/sudoers.d/redreactor
 ```
 
-This should start the program running on boot now, as long as there were no errors on startup. You can see the errors that are produced by doing running the command `systemctl status redreactor.service`. If you'd like to see the logs, then run `tail -f /etc/redreactor/redreactor.log` and this will follow the live feed of the log created by the Red Reactor service.
+Add:
 
-If this doesn't work for you let me know by creating a issue [here](https://github.com/mreditor97/redreactor/issues).
+```
+redreactor ALL=(ALL) NOPASSWD: /sbin/shutdown
+```
+
+---
+
+## Step 7 — Install the systemd Service
+
+```bash
+sudo curl -fsSL https://raw.githubusercontent.com/mreditor97/redreactor/master/extras/redreactor.service \
+  -o /etc/systemd/system/redreactor.service
+
+sudo systemctl daemon-reload
+sudo systemctl enable redreactor
+sudo systemctl start redreactor
+```
+
+---
+
+## Step 8 — Verify the Service
+
+```bash
+sudo systemctl status redreactor
+```
+
+Expected output:
+
+```
+● redreactor.service - Red Reactor Service
+     Loaded: loaded (/etc/systemd/system/redreactor.service; enabled)
+     Active: active (running)
+```
+
+View live logs:
+
+```bash
+sudo journalctl -u redreactor -f
+# or
+tail -f /etc/redreactor/redreactor.log
+```
+
+---
+
+## Updating
+
+```bash
+sudo -u redreactor /var/lib/redreactor/.venv/bin/pip install --upgrade redreactor
+sudo systemctl restart redreactor
+```
+
+---
+
+## Troubleshooting
+
+**"Unable to connect to the Red Reactor" on startup**
+- Run `i2cdetect -y 1` and confirm address `0x40` is listed
+- Ensure the Red Reactor board is firmly seated on the GPIO header
+- Verify I2C is enabled — see [Enabling I2C](Enabling-I2C)
+
+**Service fails to connect to MQTT**
+- Test the broker: `mosquitto_sub -h <broker_ip> -u <user> -P <pass> -t "#" -v`
+- Check credentials in `/etc/redreactor/config.yaml`
+- If `exit_on_fail: true`, the service exits on failure — check `journalctl -u redreactor`
+
+**Permission denied on shutdown**
+- Verify: `sudo -u redreactor sudo shutdown --help` should not prompt for a password
+
+If you have problems, create an [issue](https://github.com/mreditor97/redreactor/issues) on the GitHub repository.

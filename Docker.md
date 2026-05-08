@@ -1,72 +1,147 @@
-It is possible to run this program within a Docker container (that is how it is run within the Home Assistant OS via the Red Reactor Add-on). So for those using Docker separately like I am, this should help to get you up and running.
+# Docker
 
-I2C must be enabled already for this example to work.
+This guide covers running Red Reactor as a Docker container. The container accesses the host's I2C bus to communicate with the INA219 sensor on the Red Reactor board.
 
-For this example, we will use Ubuntu in our container.
+---
 
-- Create a build folder
-- Create a file in the build folder called `requirements.txt` file containing the version of the Red Reactor service that you would like to install for example `redreactor==0.1.3`
-- Create a `Dockerfile` in the build folder and add in this:
+## Prerequisites
 
-    ```yaml
+- A Raspberry Pi with a **Red Reactor** board attached
+- Docker and Docker Compose installed on the host
+- An accessible MQTT broker
+- I2C enabled on the host OS — see [Enabling I2C](Enabling-I2C)
 
-    FROM python:latest
+---
 
-    # Environment variables
-    ENV CONFIG=/etc/redreactor/config.yaml
-    ENV LOG=/var/log/redreactor/redreactor.log
-    ENV DATABASE=/etc/redreactor/database.db
+## Step 1 — Create the Configuration File
 
-    # Copy Python requirements file
-    COPY requirements.txt /tmp/
+```bash
+mkdir -p ~/redreactor
+curl -fsSL https://raw.githubusercontent.com/mreditor97/redreactor/master/extras/config.yaml \
+  -o ~/redreactor/config.yaml
+nano ~/redreactor/config.yaml
+```
 
-    # Install required packages
-    RUN \
-        set -eux; \
-        apt-get update; \
-        apt-get install -y --no-install-recommends \
-            gcc \
-            musl-dev \
-            linux-headers-generic \
-        ; \
-        apt-get dist-clean \
-        && pip3 install --no-cache-dir -r /tmp/requirements.txt \
-        \
-        && rm -fr \
-            /tmp/*
+See the [Configuration](Configuration) guide for a full reference of every option. At minimum:
 
-    # Start command
-    CMD python -m redreactor --config=$CONFIG --log=$LOG --database=$DATABASE
+```yaml
+mqtt:
+  broker: 192.168.1.100
+  port: 1883
+  user: your_mqtt_username
+  password: your_mqtt_password
 
-    ```
-  *I haven't had chance to confirm that this exact configuration works, so please let me know if it doesn't and I will try to help!*
+hostname:
+  name: redreactor-pi     # Used in MQTT topics — must be unique per device
+  pretty: Red Reactor Pi
+```
 
-- Within your Docker Compose configuration add:
+---
 
-    ```yaml
-    
-    version: "3.9"
-    services:
-        redreactor:
-            container_name: redreactor
-            build: ./redreactor/build
-            restart: always
-            environment:
-                TZ: Europe/London
-                CONFIG: /etc/redreactor/config.yaml
-                DATABASE: /etc/redreactor/database.db
-                LOG: /etc/redreactor/redreactor.log
-            volumes:
-                - ./redreactor/data:/etc/redreactor
-                - /etc/localtime:/etc/localtime:ro
-            devices:
-                - /dev/i2c-1:/dev/i2c-1 # This is required for the Red Reactor I2C connection
-            networks:
-                - mqtt # Allow access to your MQTT network
+## Step 2 — Create a Dockerfile
 
-    ```
-- It can then be build and started with Docker Compose with `docker compose up redreactor`
+Create `~/redreactor/Dockerfile`:
 
+```dockerfile
+FROM python:3.12-slim
 
-Hopefully this points you in the right direction to get you up and running!
-If you would like to get up and running faster, then I have Docker images that are pre-built for Home Assistant OS *(they may work for other OS's however that has not been tested)*.
+WORKDIR /app
+
+RUN pip install --no-cache-dir redreactor
+
+ENTRYPOINT ["python", "-m", "redreactor"]
+CMD ["--config=/config/config.yaml", "--database=/data/database.db", "--log=/data/redreactor.log"]
+```
+
+---
+
+## Step 3 — Docker Compose
+
+Create `~/redreactor/docker-compose.yaml`:
+
+```yaml
+services:
+  redreactor:
+    build: .
+    container_name: redreactor
+    restart: unless-stopped
+
+    # Required: pass the I2C bus into the container
+    devices:
+      - /dev/i2c-1:/dev/i2c-1
+
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+      - redreactor-data:/data
+
+    # Required for shutdown/restart commands to affect the host
+    privileged: true
+
+volumes:
+  redreactor-data:
+```
+
+> **Note on `privileged: true`**: Only needed if you use the MQTT shutdown or restart commands. If not, replace it with the narrower capability:
+> ```yaml
+>     cap_add:
+>       - SYS_BOOT
+> ```
+
+---
+
+## Step 4 — Build and Start
+
+```bash
+cd ~/redreactor
+docker compose up -d --build
+```
+
+View logs:
+
+```bash
+docker compose logs -f redreactor
+```
+
+Expected output:
+
+```
+INFO - Connecting to MQTT Broker at 192.168.1.100:1883
+INFO - Connected to MQTT Broker
+INFO - Initiating battery monitor
+INFO - Home Assistant support has been enabled
+```
+
+---
+
+## Step 5 — Verify in Home Assistant
+
+If `homeassistant.discovery: true` is set and Home Assistant is on the same MQTT broker, the Red Reactor device appears automatically under **Settings > Devices & Services > MQTT**.
+
+---
+
+## Updating
+
+```bash
+cd ~/redreactor
+docker compose up -d --build --pull always
+```
+
+---
+
+## Troubleshooting
+
+**"Unable to connect to the Red Reactor" on startup**
+- Confirm `/dev/i2c-1` exists on the host: `ls /dev/i2c-*`
+- Confirm the `devices` mapping in `docker-compose.yaml` includes `/dev/i2c-1`
+- See [Enabling I2C](Enabling-I2C) if I2C is not yet enabled
+
+**Container exits immediately**
+- Check logs: `docker compose logs redreactor`
+- If `exit_on_fail: true`, an MQTT connection failure exits the container — verify broker address and credentials in `config.yaml`
+- The `restart: unless-stopped` policy will restart it automatically
+
+**Shutdown/restart commands have no effect**
+- The container needs `privileged: true` or `cap_add: [SYS_BOOT]` to signal the host
+- Verify: `docker exec redreactor which shutdown`
+
+If you have problems, create an [issue](https://github.com/mreditor97/redreactor/issues) on the GitHub repository.
