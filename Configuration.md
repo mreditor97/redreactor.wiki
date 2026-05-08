@@ -1,5 +1,3 @@
-# Configuration
-
 Red Reactor is configured via a YAML file (default: `config.yaml`). A fully annotated example is available in the repository at [`extras/config.yaml`](https://github.com/mreditor97/redreactor/blob/master/extras/config.yaml).
 
 Download it to get started:
