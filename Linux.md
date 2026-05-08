@@ -1,5 +1,3 @@
-# Ubuntu / Standard Linux OS
-
 This guide covers installing Red Reactor as a persistent background service on Ubuntu or any standard Debian-based Linux distribution running on a Raspberry Pi.
 
 ---
