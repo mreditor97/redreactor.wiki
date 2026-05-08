@@ -1,5 +1,3 @@
-# Home Assistant OS
-
 This guide assumes you already have a working instance of Home Assistant OS. If not, follow the device installation guide on the [Home Assistant website](https://www.home-assistant.io/installation).
 
 This example uses a Raspberry Pi with a Red Reactor UPS attached, and assumes you already have an [MQTT broker set up](https://www.home-assistant.io/integrations/mqtt/) on your instance.
