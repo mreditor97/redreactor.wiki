@@ -1,5 +1,3 @@
-# Installing via PyPI
-
 Red Reactor is published on [PyPI](https://pypi.org/project/redreactor/) and can be installed directly with `pip`. This is the quickest approach if you already have a Python environment on your Raspberry Pi and want to run the service manually or integrate it into an existing setup.
 
 For a fully managed installation (auto-start on boot, dedicated user), see the [Ubuntu / Standard Linux OS](Linux) guide instead.
