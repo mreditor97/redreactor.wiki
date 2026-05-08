@@ -1,5 +1,3 @@
-# Enabling I2C
-
 The Red Reactor uses I2C to communicate with the INA219 power monitor chip. I2C must be enabled on your Raspberry Pi before the service will start.
 
 ---
