@@ -1,88 +1,52 @@
-This guide assumes you already have a working instance of Home Assistant OS. If not, follow the device installation guide on the [Home Assistant website](https://www.home-assistant.io/installation).
+Run Red Reactor as a Home Assistant add-on on a Raspberry Pi with Home Assistant OS.
 
-This example uses a Raspberry Pi with a Red Reactor UPS attached, and assumes you already have an [MQTT broker set up](https://www.home-assistant.io/integrations/mqtt/) on your instance.
+**You will need**
 
----
-
-## Prerequisites
-
-- A Raspberry Pi with a **Red Reactor** board attached
-- **Home Assistant OS** running on the Raspberry Pi
-- The **Mosquitto broker** add-on (or another MQTT broker) installed and running
-- The **MQTT integration** configured in Home Assistant (`Settings > Devices & Services > Add Integration > MQTT`)
+- A Raspberry Pi with a **Red Reactor** board attached, running [Home Assistant OS](https://www.home-assistant.io/installation)
+- An MQTT broker, such as the **Mosquitto broker** add-on
+- The **MQTT integration** set up in Home Assistant (**Settings > Devices & Services > Add Integration > MQTT**). See the [Home Assistant MQTT docs](https://www.home-assistant.io/integrations/mqtt/)
 
 ---
 
 ## Step 1 — Enable I2C
 
-The Red Reactor uses I2C to communicate with the INA219 power monitor chip. I2C must be enabled before the add-on will work.
-
-There is a comprehensive guide available on the [Home Assistant website](https://www.home-assistant.io/common-tasks/os/#enable-i2c). Two methods are available:
-
-### Method A — SD Card
-
-1. With the SD card plugged into a PC, open the `hassos-boot` partition in your file manager
-2. Create a folder called `CONFIG`, and inside it a folder called `modules`
-3. Inside `modules`, create a text file called `rpi-i2c.conf` containing:
-   ```
-   i2c-dev
-   ```
-4. Edit `config.txt` in the root of the `hassos-boot` partition and add:
-   ```
-   dtparam=i2c_vc=on
-   dtparam=i2c_arm=on
-   ```
-5. Eject, reinsert, and boot the Pi — then reboot once more to fully activate I2C
-
-### Method B — HassOS I2C Configurator Add-on
-
-1. Go to **Settings > Add-ons > Add-on Store > ⋮ > Repositories** and add:
-   ```
-   https://github.com/adamoutler/HassOSConfigurator
-   ```
-2. Install the **HassOS I2C Configurator** add-on
-3. Disable **Protection Mode** (required)
-4. Start the add-on and follow the log instructions
-5. Reboot when prompted, run the add-on again, then reboot one final time
-6. Uninstall the add-on and remove the repository when done
+The add-on can't read the board until I2C is enabled. Follow the [Home Assistant OS section of Enabling I2C](Enabling-I2C#home-assistant-os), then come back here.
 
 ---
 
-## Step 2 — Add the Red Reactor Add-on Repository
+## Step 2 — Add the add-on repository
 
 1. Go to **Settings > Add-ons > Add-on Store > ⋮ > Repositories** and add:
    ```
    https://github.com/mreditor97/homeassistant-addons
    ```
 2. Click **Add**, then close the dialog
-3. Refresh the page — the **Red Reactor Battery Monitor** add-on will appear in the store
+3. Refresh the page. The **Red Reactor Battery Monitor** add-on appears in the store
 
 ---
 
-## Step 3 — Install the Add-on
+## Step 3 — Install the add-on
 
-1. Find **Red Reactor Battery Monitor** in the add-on store and click it
-2. Click **Install** and wait for the installation to complete
+1. Open **Red Reactor Battery Monitor** in the add-on store
+2. Click **Install** and wait for it to finish
 
 ---
 
-## Step 4 — Configure the Add-on
+## Step 4 — Configure the add-on
 
-Open the **Configuration** tab and set your MQTT broker and hostname:
+Open the **Configuration** tab and set your MQTT broker and device name:
 
 ```yaml
 mqtt:
-  broker: core-mosquitto   # Use 'core-mosquitto' for the built-in Mosquitto add-on
+  broker: core-mosquitto   # 'core-mosquitto' is the Mosquitto add-on
   port: 1883
   user: your_mqtt_username
   password: your_mqtt_password
 
 hostname:
-  name: pi                 # Must be unique — used in MQTT topics
-  pretty: Raspberry Pi     # Friendly display name in Home Assistant
+  name: pi                 # Used in MQTT topics, must be unique per device
+  pretty: Raspberry Pi     # Name shown in Home Assistant
 ```
-
-Key configuration options:
 
 | Option | Default | Description |
 |---|---|---|
@@ -90,54 +54,62 @@ Key configuration options:
 | `mqtt.port` | `1883` | MQTT broker port |
 | `mqtt.user` | — | MQTT username |
 | `mqtt.password` | — | MQTT password |
-| `hostname.name` | `redreactor` | Slug used in MQTT topics |
-| `hostname.pretty` | `Red Reactor` | Friendly name shown in HA |
-| `homeassistant.discovery` | `true` | Enable MQTT auto-discovery |
+| `hostname.name` | `redreactor` | Used in MQTT topics |
+| `hostname.pretty` | `Red Reactor` | Name shown in Home Assistant |
+| `homeassistant.discovery` | `true` | Create the device in Home Assistant automatically |
+
+You don't need to set any shutdown or restart commands. The add-on shuts down and restarts the Pi through the Home Assistant Supervisor. See [Shutdown and restart](Configuration#shutdown-and-restart).
+
+Every other option is in the [Configuration](Configuration) reference.
 
 ---
 
-## Step 5 — Start the Add-on
+## Step 5 — Start the add-on
 
-1. Click **Start** on the add-on **Info** tab
-2. Enable **Start on boot** and **Watchdog** so the service restarts automatically
-3. Check the **Log** tab to confirm both connections succeeded:
+1. Click **Start** on the add-on's **Info** tab
+2. Turn on **Start on boot** and **Watchdog**, so it starts with Home Assistant and restarts if it stops
+3. Open the **Log** tab. These lines show it is working:
    ```
-   INFO - Connecting to MQTT Broker at core-mosquitto:1883
-   INFO - Connected to MQTT Broker
-   INFO - Initiating battery monitor
+   Configuring MQTT connection to: core-mosquitto:1883
+   Initiating battery monitor
+   The shutdown will use the Supervisor API (POST /host/shutdown), chosen automatically
+   Home Assistant support has been enabled
+   Connected to MQTT Broker
    ```
 
 ---
 
-## Step 6 — Verify in Home Assistant
+## Step 6 — Check it in Home Assistant
 
-With MQTT auto-discovery enabled, Home Assistant will automatically create a **Red Reactor** device:
+Go to **Settings > Devices & Services > MQTT**. A device called **Red Reactor** followed by your `hostname.pretty` appears, with:
 
-- Navigate to **Settings > Devices & Services > MQTT**
-- A new device will appear with your configured name, containing entities for voltage, current, battery level, CPU temperature, external power state, and more
-- **Restart** and **Shutdown** buttons are also available as entities on the device. Under Home Assistant OS these, and the low battery shutdown, go through the Supervisor API (`POST /host/reboot` / `POST /host/shutdown`), so no `system` commands need setting. See [System Commands](Configuration#system-commands)
+- **Sensors:** voltage, current, power, battery level, battery time remaining and CPU temperature
+- **Status:** external power, charging, under-voltage and throttled
+- **Settings:** battery shutdown level, battery voltage minimum and maximum, report interval and battery capacity
+- **Buttons:** Restart and Shutdown
+- **Power event:** for automations, such as a notification when power is lost
 
-If you are upgrading, entities the service no longer publishes (such as the old CPU stat sensor) are removed from Home Assistant automatically when it connects.
+Upgrading from an older version? Entities the add-on no longer publishes (such as the old CPU stat sensor) are removed from Home Assistant automatically. Your other entities keep their IDs and history.
 
 ---
 
 ## Troubleshooting
 
 **No device appears in Home Assistant**
-- Confirm the MQTT integration is configured and connected
-- Check the add-on log for connection errors
-- Verify the MQTT broker username and password are correct
+- Check the MQTT integration is set up and connected
+- Check the add-on log for MQTT connection errors
+- Check the MQTT username and password
 
-**"Unable to connect to the Red Reactor" in logs**
-- Ensure the Red Reactor board is firmly seated on the GPIO header
-- Confirm I2C was enabled and both reboots were completed
-- Check via **Settings > System > Hardware** that I2C is listed
+**`Unable to connect to the Red Reactor` in the log**
+- Make sure the Red Reactor board is firmly seated on the GPIO header
+- Check I2C was enabled and both reboots were done
+- Check **Settings > System > Hardware** lists I2C
 
-**Shutdown or Restart button has no effect**
-- Check the add-on log at start-up: it should say `The shutdown will use the Supervisor API (POST /host/shutdown)`
+**Shutdown or Restart button does nothing**
+- Check the start-up log line `The shutdown will use the Supervisor API (POST /host/shutdown)`
 - `The Supervisor refused the host shutdown (HTTP …), the app needs the manager role` means the add-on doesn't have the Supervisor permission it needs. Make sure the add-on is up to date
 
-**Service stops unexpectedly**
-- Enable the **Watchdog** option on the add-on to restart it automatically on failure
+**The add-on stops unexpectedly**
+- Turn on **Watchdog** on the add-on's **Info** tab so it is restarted automatically
 
-If you have problems, create an [issue](https://github.com/mreditor97/redreactor/issues) on the GitHub repository.
+Still stuck? Create an [issue](https://github.com/mreditor97/redreactor/issues) on the GitHub repository.

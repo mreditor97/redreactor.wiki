@@ -1,17 +1,31 @@
 Welcome to the Red Reactor wiki!
 
-If you haven't already got yourself a Red Reactor, they can be found on [the Red Reactor website](https://theredreactor.com) — thanks to [Scally-H](https://github.com/Scally-H) for designing and building us all a high quality UPS!
+Red Reactor is a small service for a Raspberry Pi with a [Red Reactor](https://theredreactor.com) UPS board. It reads the battery over I2C, publishes the readings to MQTT, appears in Home Assistant on its own, and shuts the Pi down safely when the battery runs low.
 
-## Setup
+Thanks to [Scally-H](https://github.com/Scally-H) for designing and building us all a high quality UPS!
 
-Choose the guide that matches your environment:
+## Getting started
 
-* [Home Assistant OS](Home-Assistant-OS) — Install via the dedicated Red Reactor add-on
-* [Ubuntu / Standard Linux OS](Linux) — Run as a systemd service with a dedicated user
-* [Docker](Docker) — Run as a container with I2C device passthrough
-* [PyPI](PyPI) — Install directly with `pip` for a quick manual setup
+Every setup follows the same three steps:
+
+1. **Enable I2C** on the Pi, so the board can be read. See [Enabling I2C](Enabling-I2C).
+2. **Install** the service, using the guide for your system below.
+3. **Configure** your MQTT broker and device name. See [Configuration](Configuration).
+
+## Which guide should I use?
+
+| You are running | Use this guide | How it runs |
+|---|---|---|
+| Home Assistant OS | [Home Assistant OS](Home-Assistant-OS) | Home Assistant add-on |
+| Raspberry Pi OS, Ubuntu or another Linux | [Ubuntu / Standard Linux OS](Linux) | systemd service, starts on boot |
+| Docker | [Docker](Docker) | Container with I2C passed through |
+| Just trying it out | [PyPI](PyPI) | Run by hand with `pip` |
 
 ## Reference
 
-* [Enabling I2C](Enabling-I2C) — Enable I2C on Raspberry Pi OS, Ubuntu, HAOS, or a Docker host
-* [Configuration](Configuration) — Full reference for all `config.yaml` options, MQTT topics, and commands
+* [Enabling I2C](Enabling-I2C): Raspberry Pi OS, Ubuntu, Home Assistant OS and Docker hosts
+* [Configuration](Configuration): every `config.yaml` option, the MQTT topics, state and commands, and the shutdown and restart behaviour
+
+## Need help?
+
+Create an [issue](https://github.com/mreditor97/redreactor/issues) on the GitHub repository.
