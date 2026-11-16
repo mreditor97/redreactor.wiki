@@ -5,7 +5,7 @@ For a setup that starts on boot with its own user, follow [Ubuntu / Standard Lin
 **You will need**
 
 - A Raspberry Pi with a **Red Reactor** board attached
-- I2C enabled, see [Enabling I2C](Enabling-I2C)
+- I2C and the Red Reactor boot settings enabled, see [Enabling I2C](Enabling-I2C)
 - **Python 3.11 or later**
 - An MQTT broker you can reach
 

@@ -11,9 +11,9 @@ Install Red Reactor as a background service that starts on boot, on Raspberry Pi
 
 ---
 
-## Step 1 — Enable I2C
+## Step 1 — Enable I2C and the boot settings
 
-Follow the [Standard Linux section of Enabling I2C](Enabling-I2C#standard-linux-raspi-config), then come back here.
+Follow the [Standard Linux section of Enabling I2C](Enabling-I2C#standard-linux-raspi-config), including the boot settings (`enable_uart`, `gpio-poweroff` and `console=tty1`), then come back here.
 
 ---
 

@@ -4,7 +4,7 @@ Run Red Reactor in a Docker container. The container reads the board through the
 
 - A Raspberry Pi with a **Red Reactor** board attached
 - Docker and Docker Compose on the Pi
-- I2C enabled on the host, see [Enabling I2C](Enabling-I2C#docker)
+- I2C and the Red Reactor boot settings enabled on the host, see [Enabling I2C](Enabling-I2C#docker)
 - An MQTT broker you can reach
 
 **What you'll create:** a `~/redreactor` folder holding `config.yaml`, a `Dockerfile` and a `docker-compose.yaml`.

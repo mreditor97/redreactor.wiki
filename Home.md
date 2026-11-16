@@ -8,7 +8,7 @@ Thanks to [Scally-H](https://github.com/Scally-H) for designing and building us 
 
 Every setup follows the same three steps:
 
-1. **Enable I2C** on the Pi, so the board can be read. See [Enabling I2C](Enabling-I2C).
+1. **Enable I2C and add the boot settings** on the Pi, so the board can be read and can power the Pi. See [Enabling I2C](Enabling-I2C).
 2. **Install** the service, using the guide for your system below.
 3. **Configure** your MQTT broker and device name. See [Configuration](Configuration).
 
@@ -25,7 +25,7 @@ On Home Assistant OS, the app is the easiest way: it installs from the Home Assi
 
 ## Reference
 
-* [Enabling I2C](Enabling-I2C): Raspberry Pi OS, Ubuntu, Home Assistant OS and Docker hosts
+* [Enabling I2C](Enabling-I2C): I2C and the Red Reactor boot settings, for Raspberry Pi OS, Ubuntu, Home Assistant OS and Docker hosts
 * [Configuration](Configuration): every `config.yaml` option, the MQTT topics, state and commands, and the shutdown and restart behaviour
 
 ## Need help?

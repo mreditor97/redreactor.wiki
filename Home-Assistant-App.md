@@ -10,9 +10,9 @@ The **Red Reactor Battery Monitor** app is in the [Home Assistant Apps repositor
 
 ---
 
-## Step 1 — Enable I2C
+## Step 1 — Enable I2C and the boot settings
 
-The app can't read the board until I2C is enabled. Follow the [Home Assistant OS section of Enabling I2C](Enabling-I2C#home-assistant-os), then come back here.
+The app can't read the board until I2C is enabled, and the Red Reactor can't power the Pi until UART is turned on. Follow the [Home Assistant OS section of Enabling I2C](Enabling-I2C#home-assistant-os), including the boot settings (`enable_uart`, `gpio-poweroff` and `console=tty1`), then come back here.
 
 ---
 
@@ -117,7 +117,7 @@ Upgrading from an older version? Entities the app no longer publishes (such as t
 
 **`Unable to connect to the Red Reactor` in the log**
 - Make sure the Red Reactor board is firmly seated on the GPIO header
-- Check I2C was enabled and both reboots were done
+- Check I2C and the boot settings were added and both reboots were done
 - Check **Settings > System > Hardware** lists I2C
 
 **Shutdown or Restart button does nothing**
