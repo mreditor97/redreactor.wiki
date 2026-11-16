@@ -47,7 +47,7 @@ Home Assistant OS doesn't have `raspi-config`. Use one of these two methods.
 
 ### Method B — HassOS I2C Configurator app
 
-1. Go to **Settings > Apps**, click the **Apps** store button, then **⋮ > Repositories**, and add:
+1. Go to **Settings > Apps > ⋮ > Repositories** and add:
    ```
    https://github.com/adamoutler/HassOSConfigurator
    ```
