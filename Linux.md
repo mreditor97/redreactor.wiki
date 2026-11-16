@@ -74,7 +74,7 @@ hostname:
 
 ## Step 6 — Allow Shutdown and Restart Commands
 
-The service needs permission to call `sudo shutdown` when instructed via MQTT:
+The service runs as the `redreactor` user, so with `system.shutdown` and `system.restart` left empty (the default) it shuts down or restarts with `sudo shutdown 0 -h` / `sudo shutdown 0 -r`, from the Shutdown and Restart buttons, the MQTT commands or a low battery shutdown. See [System Commands](Configuration#system-commands). Give it permission to call `sudo shutdown`:
 
 ```bash
 sudo visudo -f /etc/sudoers.d/redreactor
@@ -148,5 +148,6 @@ sudo systemctl restart redreactor
 
 **Permission denied on shutdown**
 - Verify: `sudo -u redreactor sudo shutdown --help` should not prompt for a password
+- Check the start-up log for the method in use: `journalctl -u redreactor | grep "will use"`
 
 If you have problems, create an [issue](https://github.com/mreditor97/redreactor/issues) on the GitHub repository.

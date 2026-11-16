@@ -115,7 +115,9 @@ With MQTT auto-discovery enabled, Home Assistant will automatically create a **R
 
 - Navigate to **Settings > Devices & Services > MQTT**
 - A new device will appear with your configured name, containing entities for voltage, current, battery level, CPU temperature, external power state, and more
-- **Restart** and **Shutdown** buttons are also available as entities on the device
+- **Restart** and **Shutdown** buttons are also available as entities on the device. Under Home Assistant OS these, and the low battery shutdown, go through the Supervisor API (`POST /host/reboot` / `POST /host/shutdown`), so no `system` commands need setting. See [System Commands](Configuration#system-commands)
+
+If you are upgrading, entities the service no longer publishes (such as the old CPU stat sensor) are removed from Home Assistant automatically when it connects.
 
 ---
 
@@ -130,6 +132,10 @@ With MQTT auto-discovery enabled, Home Assistant will automatically create a **R
 - Ensure the Red Reactor board is firmly seated on the GPIO header
 - Confirm I2C was enabled and both reboots were completed
 - Check via **Settings > System > Hardware** that I2C is listed
+
+**Shutdown or Restart button has no effect**
+- Check the add-on log at start-up: it should say `The shutdown will use the Supervisor API (POST /host/shutdown)`
+- `The Supervisor refused the host shutdown (HTTP …), the app needs the manager role` means the add-on doesn't have the Supervisor permission it needs. Make sure the add-on is up to date
 
 **Service stops unexpectedly**
 - Enable the **Watchdog** option on the add-on to restart it automatically on failure

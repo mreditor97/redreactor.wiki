@@ -140,6 +140,7 @@ docker compose up -d --build --pull always
 
 **Shutdown/restart commands have no effect**
 - The container needs `privileged: true` or `cap_add: [SYS_BOOT]` to signal the host
+- The container runs as root, so with `system.shutdown` and `system.restart` left empty it runs `shutdown 0 -h` / `shutdown 0 -r` without `sudo`. The start-up log shows the method in use, for example ``The shutdown will use `shutdown 0 -h`, chosen automatically``. See [System Commands](Configuration#system-commands)
 - Verify: `docker exec redreactor which shutdown`
 
 If you have problems, create an [issue](https://github.com/mreditor97/redreactor/issues) on the GitHub repository.
