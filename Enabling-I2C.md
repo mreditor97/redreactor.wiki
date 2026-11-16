@@ -45,17 +45,17 @@ Home Assistant OS doesn't have `raspi-config`. Use one of these two methods.
    ```
 5. Put the card back and boot the Pi, **then reboot once more** to finish turning on I2C
 
-### Method B — HassOS I2C Configurator add-on
+### Method B — HassOS I2C Configurator app
 
-1. Go to **Settings > Add-ons > Add-on Store > ⋮ > Repositories** and add:
+1. Go to **Settings > Apps**, open the app store, then **⋮ > Repositories**, and add:
    ```
    https://github.com/adamoutler/HassOSConfigurator
    ```
-2. Install the **HassOS I2C Configurator** add-on
+2. Install the **HassOS I2C Configurator** app
 3. Turn off **Protection Mode** (required)
-4. Start the add-on and follow the instructions in its log
-5. Reboot when asked, run the add-on again, then reboot one last time
-6. Uninstall the add-on and remove its repository
+4. Start the app and follow the instructions in its log
+5. Reboot when asked, run the app again, then reboot one last time
+6. Uninstall the app and remove its repository
 
 **Check it worked.** **Settings > System > Hardware** should list I2C.
 

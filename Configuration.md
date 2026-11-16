@@ -1,6 +1,6 @@
 Red Reactor reads its settings from a YAML file, `config.yaml` by default. Every option has a default, so you only need to set the ones you want to change.
 
-> **Using the Home Assistant add-on?** Set these options in the add-on's **Configuration** tab instead. See [Home Assistant OS](Home-Assistant-OS).
+> **Using the Home Assistant app?** Set the options it offers in the app's **Configuration** tab instead. See [Home Assistant OS (app)](Home-Assistant-OS#step-4--configure-the-app).
 
 **On this page**
 
@@ -241,13 +241,13 @@ system:
 
 | Running as | Shutdown | Restart |
 |---|---|---|
-| The Home Assistant add-on | Supervisor API `POST /host/shutdown` | Supervisor API `POST /host/reboot` |
+| The Home Assistant app | Supervisor API `POST /host/shutdown` | Supervisor API `POST /host/reboot` |
 | root (for example Docker) | `shutdown 0 -h` | `shutdown 0 -r` |
 | Any other user (for example the Linux service) | `sudo shutdown 0 -h` | `sudo shutdown 0 -r` |
 
 The `sudo` method needs a sudoers rule, see [Ubuntu / Standard Linux OS, Step 6](Linux#step-6--allow-shutdown-and-restart).
 
-**Set a command** to use your own instead. It is run as written, without a shell. Under the Home Assistant add-on, `ha host shutdown`, `ha host restart` and `ha host reboot` are sent to the Supervisor API, so the `ha` CLI isn't needed.
+**Set a command** to use your own instead. It is run as written, without a shell. Under the Home Assistant app, `ha host shutdown`, `ha host restart` and `ha host reboot` are sent to the Supervisor API, so the `ha` CLI isn't needed.
 
 The method in use is logged at start-up, which is the easiest way to check it:
 
