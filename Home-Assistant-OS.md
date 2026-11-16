@@ -22,18 +22,18 @@ The app can't read the board until I2C is enabled. Follow the [Home Assistant OS
 
 Or add it by hand:
 
-1. Go to **Settings > Apps**, open the app store, then **⋮ > Repositories**, and add:
+1. Go to **Settings > Apps**, click the **Apps** store button, then **⋮ > Repositories**, and add:
    ```
    https://github.com/mreditor97/homeassistant-apps
    ```
 2. Click **Add**, then close the dialog
-3. Refresh the page. The **Red Reactor Battery Monitor** app appears in the store
+3. Refresh the page. The **Red Reactor Battery Monitor** app appears in the **Apps** store
 
 ---
 
 ## Step 3 — Install the app
 
-1. Open **Red Reactor Battery Monitor** in the app store
+1. In the **Apps** store, open **Red Reactor Battery Monitor**
 2. Click **Install** and wait for it to finish
 
 ---
