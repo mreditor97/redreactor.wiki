@@ -54,9 +54,6 @@ hostname:
 homeassistant:
   discovery_interval: 120
   expire_after: 120
-system:
-  shutdown: ha host shutdown
-  restart: ha host restart
 logging:
   console: INFO
   file: WARNING
@@ -74,11 +71,9 @@ These are the options the app offers, with its defaults:
 | `hostname.pretty` | `Raspberry Pi` | Name shown in Home Assistant |
 | `homeassistant.discovery_interval` | `120` | Seconds between repeated discovery messages |
 | `homeassistant.expire_after` | `120` | Seconds without a reading before the entities show unavailable |
-| `system.shutdown` | `ha host shutdown` | Leave as it is |
-| `system.restart` | `ha host restart` | Leave as it is |
 | `logging.console` / `logging.file` | `INFO` / `WARNING` | Log levels |
 
-Leave `system.shutdown` and `system.restart` as they are. The app sends them to the Home Assistant Supervisor, which shuts down or restarts the Pi. See [Shutdown and restart](Configuration#shutdown-and-restart).
+There is nothing to set for shutdown and restart. The app detects that it is running under Home Assistant and uses the Supervisor to shut down or restart the Pi. If your app options still have `system.shutdown: ha host shutdown` and `system.restart: ha host restart` from an older version, they keep working the same way. See [Shutdown and restart](Configuration#shutdown-and-restart).
 
 The [Configuration](Configuration) reference explains each option in more detail.
 
@@ -92,7 +87,7 @@ The [Configuration](Configuration) reference explains each option in more detail
    ```
    Configuring MQTT connection to: core-mosquitto:1883
    Initiating battery monitor
-   The shutdown will use the Supervisor API (POST /host/shutdown)
+   The shutdown will use the Supervisor API (POST /host/shutdown), chosen automatically
    Home Assistant support has been enabled
    Connected to MQTT Broker
    ```
