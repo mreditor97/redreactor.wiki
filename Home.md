@@ -16,7 +16,7 @@ Every setup follows the same three steps:
 
 | You are running | Use this guide | How it runs |
 |---|---|---|
-| Home Assistant OS | [Home Assistant OS (app)](Home-Assistant-OS) | The [Red Reactor Battery Monitor](https://github.com/mreditor97/app-redreactor) Home Assistant app, from the [Home Assistant Apps repository](https://github.com/mreditor97/homeassistant-apps) |
+| Home Assistant OS | [Home Assistant App](Home-Assistant-App) | The [Red Reactor Battery Monitor](https://github.com/mreditor97/app-redreactor) Home Assistant app, from the [Home Assistant Apps repository](https://github.com/mreditor97/homeassistant-apps) |
 | Raspberry Pi OS, Ubuntu or another Linux | [Ubuntu / Standard Linux OS](Linux) | systemd service, starts on boot |
 | Docker | [Docker](Docker) | Container with I2C passed through |
 | Just trying it out | [PyPI](PyPI) | Run by hand with `pip` |

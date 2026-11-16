@@ -1,6 +1,6 @@
 Red Reactor reads its settings from a YAML file, `config.yaml` by default. Every option has a default, so you only need to set the ones you want to change.
 
-> **Using the Home Assistant app?** Set the options it offers in the app's **Configuration** tab instead. See [Home Assistant OS (app)](Home-Assistant-OS#step-4--configure-the-app).
+> **Using the Home Assistant app?** Set the options it offers in the app's **Configuration** tab instead. See [Home Assistant App](Home-Assistant-App#step-4--configure-the-app).
 
 **On this page**
 
